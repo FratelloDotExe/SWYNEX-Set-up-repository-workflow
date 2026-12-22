@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate original input (must pass)
+        run: python scripts/validate.py data/original/practice-data.csv
+
+      - name: Empty input must be rejected
+        run: |
+          if python scripts/validate.py data/working/empty.csv; then
+            echo "ERROR: empty input was accepted"; exit 1
+          else
+            echo "OK: empty input rejected"
+          fi
+
+      - name: Constraint violation must be rejected
+        run: |
+          if python scripts/validate.py data/working/bad.csv; then
+            echo "ERROR: invalid input was accepted"; exit 1
+          else
+            echo "OK: invalid input rejected"
+          fi
